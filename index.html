@@ -1,0 +1,1447 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Luffy — The AI coworker you always wanted</title>
+    <meta
+      name="description"
+      content="Luffy lives in Slack and Teams, takes a request, and ships finished work — not advice."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css"
+    />
+
+    <style>
+      /* ---------- tokens ---------- */
+      :root {
+        --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --font-serif: "Fraunces", Georgia, serif;
+
+        --color-text-primary: #15171b;
+        --color-text-secondary: #5c6470;
+        --color-text-tertiary: #9aa1ab;
+        --color-text-info: #0f6e7e;
+        --color-text-success: #1e9e6b;
+
+        --color-background-primary: #ffffff;
+        --color-background-secondary: #f4f6f7;
+        --color-background-info: #e1f1f5;
+
+        --color-border-secondary: #e2e5e9;
+        --color-border-tertiary: #eceef0;
+        --color-border-info: #146b79;
+
+        --border-radius-md: 8px;
+        --border-radius-lg: 16px;
+
+        --teal-deep: #0b5560;
+        --ink: var(--color-text-primary);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        font-family: var(--font-sans);
+        color: var(--ink);
+        background: #fbfaf7;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background:
+          radial-gradient(
+            ellipse 760px 460px at 14% -4%,
+            rgba(150, 213, 248, 0.55),
+            transparent 62%
+          ),
+          radial-gradient(
+            ellipse 620px 480px at -4% 58%,
+            rgba(249, 209, 191, 0.45),
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse 820px 520px at 96% 6%,
+            rgba(150, 213, 248, 0.28),
+            transparent 60%
+          ),
+          #fbfaf7;
+      }
+
+      a {
+        color: inherit;
+      }
+      img,
+      svg {
+        display: block;
+      }
+
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      summary:focus-visible {
+        outline: 2px solid var(--color-border-info);
+        outline-offset: 2px;
+      }
+
+      /* ---------- nav ---------- */
+      .nav-wrap {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        padding: 18px 20px 0;
+      }
+      .nav {
+        max-width: 1180px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 10px 12px 10px 18px;
+        border-radius: 999px;
+        background: linear-gradient(
+          115deg,
+          #ffffff 0%,
+          #e3f3fb 65%,
+          #d3edfa 100%
+        );
+        border: 1px solid rgba(21, 23, 27, 0.06);
+        box-shadow: 0 10px 28px rgba(21, 23, 27, 0.05);
+        backdrop-filter: blur(8px);
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 18px;
+        color: var(--ink);
+        letter-spacing: -0.01em;
+      }
+      .logo-badge {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #fff;
+        border: 1px solid rgba(21, 23, 27, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+        flex-shrink: 0;
+      }
+      .logo-dot {
+        color: var(--teal-deep);
+      }
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+      }
+      .nav-links a {
+        font-size: 14.5px;
+        font-weight: 500;
+        text-decoration: none;
+        color: var(--ink);
+        opacity: 0.85;
+        transition: opacity 0.15s ease;
+      }
+      .nav-links a:hover {
+        opacity: 1;
+      }
+      .nav-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: #ffffff;
+        padding: 9px 18px;
+        border-radius: 999px;
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid rgba(21, 23, 27, 0.07);
+        white-space: nowrap;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      }
+      .nav-cta .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--teal-deep);
+      }
+      @media (max-width: 720px) {
+        .nav-links {
+          display: none;
+        }
+      }
+
+      /* ---------- hero ---------- */
+      .hero {
+        max-width: 880px;
+        margin: 0 auto;
+        text-align: center;
+        padding: 92px 24px 0;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--color-text-secondary);
+        background: #fff;
+        border: 1px solid var(--color-border-secondary);
+        padding: 7px 16px 7px 14px;
+        border-radius: 999px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      }
+      .badge .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--teal-deep);
+        flex-shrink: 0;
+      }
+
+      .headline {
+        font-family: var(--font-serif);
+        font-weight: 500;
+        font-size: clamp(34px, 6vw, 62px);
+        line-height: 1.1;
+        color: var(--ink);
+        margin: 26px 0 22px;
+        letter-spacing: -0.01em;
+      }
+      .headline .line {
+        display: block;
+      }
+      .headline em {
+        font-style: italic;
+        font-weight: 500;
+        color: var(--teal-deep);
+      }
+      .paren {
+        color: var(--ink);
+        opacity: 0.85;
+      }
+      .icon-row {
+        display: inline-flex;
+        align-items: center;
+        vertical-align: -8%;
+        margin: 0 1px;
+      }
+      .icon-pill {
+        width: clamp(38px, 5.4vw, 56px);
+        height: clamp(38px, 5.4vw, 56px);
+        border-radius: 50%;
+        background: #fff;
+        border: 1px solid rgba(21, 23, 27, 0.06);
+        box-shadow: 0 6px 14px rgba(21, 23, 27, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .icon-pill svg {
+        width: 46%;
+        height: 46%;
+      }
+      .icon-pill.mascot {
+        font-size: clamp(17px, 2.4vw, 24px);
+      }
+      .icon-pill + .icon-pill {
+        margin-left: -10px;
+      }
+
+      .subhead {
+        font-family: var(--font-sans);
+        font-size: 17px;
+        line-height: 1.6;
+        color: var(--color-text-secondary);
+        max-width: 540px;
+        margin: 0 auto 34px;
+      }
+
+      .cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        background: var(--ink);
+        color: #fff;
+        font-family: var(--font-sans);
+        font-weight: 600;
+        font-size: 15px;
+        padding: 14px 28px;
+        border-radius: 999px;
+        text-decoration: none;
+        transition:
+          transform 0.18s ease,
+          box-shadow 0.18s ease;
+      }
+      .cta:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 28px rgba(21, 23, 27, 0.2);
+      }
+
+      /* ---------- marquee ribbon ---------- */
+      .marquee-section {
+        position: relative;
+        overflow: hidden;
+        padding: 78px 0 96px;
+        margin-top: 8px;
+      }
+      .ribbon {
+        transform: rotate(-2.1deg) scale(1.04);
+        background: linear-gradient(180deg, #ffffff, #f7f8f8);
+        border-top: 1px solid rgba(21, 23, 27, 0.05);
+        border-bottom: 1px solid rgba(21, 23, 27, 0.05);
+        box-shadow: 0 24px 46px rgba(21, 23, 27, 0.05);
+        padding: 17px 0;
+        overflow: hidden;
+      }
+      .track {
+        display: flex;
+        align-items: center;
+        width: max-content;
+        gap: 28px;
+        animation: scrollX 32s linear infinite;
+        white-space: nowrap;
+      }
+      @keyframes scrollX {
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translateX(-50%);
+        }
+      }
+      .m-item {
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-size: 19px;
+        color: var(--ink);
+      }
+      .m-sep {
+        color: var(--color-text-tertiary);
+        font-size: 13px;
+      }
+      .m-accel {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-style: normal;
+      }
+      .m-accel .backed-by {
+        font-family: var(--font-sans);
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--color-text-tertiary);
+      }
+      .m-accel .divider {
+        width: 1px;
+        height: 14px;
+        background: var(--color-border-secondary);
+      }
+      .m-accel .accel-logo {
+        font-family: var(--font-serif);
+        font-weight: 600;
+        font-style: normal;
+        font-size: 20px;
+        color: var(--ink);
+      }
+
+      /* ---------- demo section ---------- */
+      .demo-section {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 10px 24px 110px;
+      }
+      .demo-intro {
+        text-align: center;
+        max-width: 540px;
+        margin: 0 auto 40px;
+      }
+      .eyebrow {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--teal-deep);
+        margin: 0 0 12px;
+      }
+      .demo-intro h2 {
+        font-family: var(--font-serif);
+        font-weight: 500;
+        font-size: clamp(27px, 3.4vw, 36px);
+        color: var(--ink);
+        margin: 0 0 14px;
+      }
+      .demo-sub {
+        font-size: 15.5px;
+        line-height: 1.6;
+        color: var(--color-text-secondary);
+        margin: 0;
+      }
+      .demo-card {
+        background: var(--color-background-primary);
+        border: 1px solid var(--color-border-secondary);
+        border-radius: 22px;
+        padding: 28px;
+        box-shadow: 0 24px 64px rgba(21, 23, 27, 0.07);
+        overflow-x: auto;
+      }
+      .demo-card-inner {
+        min-width: 640px;
+      }
+
+      /* form controls inside the embedded demo (not styled by its own JS) */
+      #customInput {
+        padding: 10px 14px;
+        border-radius: var(--border-radius-md);
+        border: 1px solid var(--color-border-secondary);
+        font-size: 14px;
+        font-family: var(--font-sans);
+        color: var(--color-text-primary);
+        background: var(--color-background-primary);
+        outline: none;
+        transition: border-color 0.15s ease;
+      }
+      #customInput:focus {
+        border-color: var(--color-border-info);
+      }
+      #runBtn {
+        padding: 0 20px;
+        border: none;
+        border-radius: var(--border-radius-md);
+        background: var(--ink);
+        color: #fff;
+        font-family: var(--font-sans);
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        transition:
+          opacity 0.2s ease,
+          transform 0.15s ease;
+      }
+      #runBtn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+      #runBtn:not(:disabled):hover {
+        transform: translateY(-1px);
+      }
+      .chip:hover {
+        filter: brightness(0.99);
+      }
+
+      /* ---------- faq ---------- */
+      .faq-section {
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 0 24px 120px;
+      }
+      .faq-section h2 {
+        font-family: var(--font-serif);
+        font-weight: 500;
+        font-size: clamp(26px, 3.2vw, 34px);
+        text-align: center;
+        margin: 0 0 36px;
+        color: var(--ink);
+      }
+      .faq-item {
+        border-bottom: 1px solid var(--color-border-secondary);
+        padding: 18px 2px;
+      }
+      .faq-item summary {
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 15.5px;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .faq-item summary::-webkit-details-marker {
+        display: none;
+      }
+      .faq-item summary i {
+        color: var(--color-text-tertiary);
+        transition: transform 0.2s ease;
+        font-size: 16px;
+        flex-shrink: 0;
+      }
+      .faq-item[open] summary i {
+        transform: rotate(45deg);
+      }
+      .faq-item p {
+        margin: 12px 0 2px;
+        font-size: 14.5px;
+        line-height: 1.65;
+        color: var(--color-text-secondary);
+      }
+
+      /* ---------- footer ---------- */
+      footer {
+        border-top: 1px solid var(--color-border-secondary);
+        padding: 32px 24px 40px;
+        text-align: center;
+      }
+      .footer-logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 700;
+        font-size: 15px;
+        margin-bottom: 8px;
+      }
+      footer p {
+        font-size: 13px;
+        color: var(--color-text-tertiary);
+        margin: 0;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .track {
+          animation: none;
+        }
+        .cta,
+        #runBtn {
+          transition: none;
+        }
+        html {
+          scroll-behavior: auto;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .hero {
+          padding-top: 64px;
+        }
+        .m-item {
+          font-size: 16px;
+        }
+        .demo-card {
+          padding: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="nav-wrap">
+      <nav class="nav">
+        <a href="#top" class="logo">
+          <span class="logo-badge">🤠</span>
+          luffy<span class="logo-dot">.</span>
+        </a>
+        <div class="nav-links">
+          <a href="#demo">Product</a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <a href="#footer" class="nav-cta"
+          ><span class="dot"></span>Email a human</a
+        >
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="top">
+        <p class="badge">
+          <span class="dot"></span>Up to $1,000 in free credits
+        </p>
+
+        <h1 class="headline">
+          <span class="line">
+            The AI <em>coworker</em> <span class="paren">(</span
+            ><span class="icon-row">
+              <span class="icon-pill" aria-hidden="true">
+                <svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                  <rect
+                    x="2"
+                    y="2"
+                    width="6.5"
+                    height="6.5"
+                    rx="2"
+                    fill="#2EB67D"
+                  />
+                  <rect
+                    x="11.5"
+                    y="2"
+                    width="6.5"
+                    height="6.5"
+                    rx="2"
+                    fill="#ECB22E"
+                  />
+                  <rect
+                    x="2"
+                    y="11.5"
+                    width="6.5"
+                    height="6.5"
+                    rx="2"
+                    fill="#E01E5A"
+                  />
+                  <rect
+                    x="11.5"
+                    y="11.5"
+                    width="6.5"
+                    height="6.5"
+                    rx="2"
+                    fill="#36C5F0"
+                  />
+                </svg>
+              </span>
+              <span class="icon-pill mascot" aria-hidden="true">🤠</span>
+              <span class="icon-pill" aria-hidden="true">
+                <svg viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="8" cy="11" r="6.4" fill="#5B5FC7" />
+                  <circle cx="13.5" cy="7" r="4.4" fill="#7B83EB" />
+                </svg>
+              </span> </span
+            ><span class="paren">)</span>
+          </span>
+          <span class="line">you always wanted.</span>
+        </h1>
+
+        <p class="subhead">
+          One message in, real work out. Luffy lives in Slack and Teams and
+          ships finished work, not advice.
+        </p>
+
+        <a href="#demo" class="cta">Add to Slack</a>
+      </section>
+
+      <section class="marquee-section" aria-hidden="true">
+        <div class="ribbon">
+          <div class="track">
+            <span class="m-item">Quarterly board decks</span
+            ><span class="m-sep">✦</span>
+            <span class="m-item">Weekly status reports</span
+            ><span class="m-sep">✦</span>
+            <span class="m-item m-accel"
+              ><span class="backed-by">Backed by</span
+              ><span class="divider"></span
+              ><span class="accel-logo">Accel</span></span
+            ><span class="m-sep">✦</span>
+            <span class="m-item">Screening job applicants</span
+            ><span class="m-sep">✦</span>
+            <span class="m-item">Pipeline forecasting</span
+            ><span class="m-sep">✦</span>
+            <span class="m-item">Scheduling meetings</span
+            ><span class="m-sep">✦</span>
+
+            <span class="m-item">Quarterly board decks</span
+            ><span class="m-sep">✦</span>
+            <span class="m-item">Weekly status reports</span
+            ><span class="m-sep">✦</span>
+            <span class="m-item m-accel"
+              ><span class="backed-by">Backed by</span
+              ><span class="divider"></span
+              ><span class="accel-logo">Accel</span></span
+            ><span class="m-sep">✦</span>
+            <span class="m-item">Screening job applicants</span
+            ><span class="m-sep">✦</span>
+            <span class="m-item">Pipeline forecasting</span
+            ><span class="m-sep">✦</span>
+            <span class="m-item">Scheduling meetings</span
+            ><span class="m-sep">✦</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="demo-section" id="demo">
+        <div class="demo-intro">
+          <p class="eyebrow">See it in action</p>
+          <h2>Give Luffy something to do.</h2>
+          <p class="demo-sub">
+            Pick a request below and watch it land as a real message in Slack.
+          </p>
+        </div>
+
+        <div class="demo-card">
+          <div class="demo-card-inner">
+            <h2
+              class="sr-only"
+              style="
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip: rect(0 0 0 0);
+              "
+            >
+              Interactive demo: pick a work request and watch it land as a
+              message inside a Slack-style workspace, posted by Luffy in real
+              time
+            </h2>
+
+            <div style="margin: 0 0 1rem">
+              <p
+                style="
+                  font-size: 13px;
+                  color: var(--color-text-secondary);
+                  margin: 0 0 10px;
+                "
+              >
+                Try a request
+              </p>
+              <div id="chips" style="display: flex; flex-wrap: wrap; gap: 8px">
+                <button class="chip" data-id="weekly">
+                  Write a weekly update
+                </button>
+                <button class="chip" data-id="jira">
+                  Summarize open Jira bugs
+                </button>
+                <button class="chip" data-id="invoice">
+                  Follow up on overdue invoices
+                </button>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 8px; margin: 0 0 1.25rem">
+              <input
+                id="customInput"
+                type="text"
+                placeholder="Or type your own request..."
+                style="flex: 1"
+              />
+              <button id="runBtn" disabled>
+                Run<i
+                  class="ti ti-player-play"
+                  style="font-size: 14px; margin-left: 6px"
+                  aria-hidden="true"
+                ></i>
+              </button>
+            </div>
+
+            <div id="stage" style="min-height: 56px; margin-bottom: 1rem"></div>
+
+            <div
+              id="slackWindow"
+              style="
+                display: none;
+                border-radius: var(--border-radius-lg);
+                overflow: hidden;
+                border: 0.5px solid var(--color-border-tertiary);
+                font-family: var(--font-sans);
+                opacity: 0;
+                transform: translateY(6px);
+                transition:
+                  opacity 0.35s ease,
+                  transform 0.35s ease;
+              "
+            >
+              <div style="display: flex; height: 400px">
+                <div
+                  style="
+                    width: 64px;
+                    background: #3f0e40;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    padding: 10px 0;
+                    gap: 8px;
+                    flex-shrink: 0;
+                  "
+                >
+                  <div
+                    style="
+                      width: 36px;
+                      height: 36px;
+                      border-radius: 8px;
+                      background: #6b2a6e;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      color: #fff;
+                      font-size: 13px;
+                      font-weight: 500;
+                    "
+                  >
+                    AC
+                  </div>
+                </div>
+
+                <div
+                  style="
+                    width: 190px;
+                    background: #3f0e40;
+                    padding: 14px 0;
+                    flex-shrink: 0;
+                    border-right: 1px solid rgba(255, 255, 255, 0.08);
+                  "
+                >
+                  <p
+                    style="
+                      color: #fff;
+                      font-size: 14px;
+                      font-weight: 500;
+                      margin: 0 16px 16px;
+                      display: flex;
+                      align-items: center;
+                      gap: 6px;
+                    "
+                  >
+                    Acme Co<i
+                      class="ti ti-chevron-down"
+                      style="font-size: 13px; opacity: 0.7"
+                      aria-hidden="true"
+                    ></i>
+                  </p>
+                  <div style="padding: 0 10px">
+                    <p
+                      style="
+                        color: rgba(255, 255, 255, 0.55);
+                        font-size: 11.5px;
+                        font-weight: 500;
+                        margin: 0 6px 6px;
+                        letter-spacing: 0.02em;
+                      "
+                    >
+                      CHANNELS
+                    </p>
+                    <div id="channelList"></div>
+                    <p
+                      style="
+                        color: rgba(255, 255, 255, 0.55);
+                        font-size: 11.5px;
+                        font-weight: 500;
+                        margin: 16px 6px 6px;
+                        letter-spacing: 0.02em;
+                      "
+                    >
+                      APPS
+                    </p>
+                    <div
+                      style="
+                        margin: 0 6px;
+                        padding: 5px 6px;
+                        border-radius: 6px;
+                        display: flex;
+                        align-items: center;
+                        gap: 7px;
+                      "
+                    >
+                      <div
+                        style="
+                          width: 16px;
+                          height: 16px;
+                          border-radius: 4px;
+                          background: var(--color-background-info);
+                          display: flex;
+                          align-items: center;
+                          justify-content: center;
+                          font-size: 9px;
+                          font-weight: 500;
+                          color: var(--color-text-info);
+                          flex-shrink: 0;
+                        "
+                      >
+                        L
+                      </div>
+                      <span
+                        style="
+                          color: rgba(255, 255, 255, 0.7);
+                          font-size: 13.5px;
+                        "
+                        >Luffy</span
+                      >
+                      <span
+                        style="
+                          width: 6px;
+                          height: 6px;
+                          border-radius: 50%;
+                          background: #2bac76;
+                          margin-left: auto;
+                        "
+                      ></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  style="
+                    flex: 1;
+                    display: flex;
+                    flex-direction: column;
+                    background: var(--color-background-primary);
+                    min-width: 0;
+                  "
+                >
+                  <div
+                    style="
+                      padding: 10px 16px;
+                      border-bottom: 0.5px solid var(--color-border-tertiary);
+                      display: flex;
+                      align-items: center;
+                      gap: 8px;
+                      flex-shrink: 0;
+                    "
+                  >
+                    <i
+                      class="ti ti-hash"
+                      style="
+                        font-size: 16px;
+                        color: var(--color-text-secondary);
+                      "
+                      aria-hidden="true"
+                    ></i>
+                    <span
+                      id="channelName"
+                      style="font-weight: 500; font-size: 15px"
+                    ></span>
+                    <span
+                      style="
+                        width: 1px;
+                        height: 16px;
+                        background: var(--color-border-tertiary);
+                        margin: 0 4px;
+                      "
+                    ></span>
+                    <i
+                      class="ti ti-users"
+                      style="font-size: 14px; color: var(--color-text-tertiary)"
+                      aria-hidden="true"
+                    ></i>
+                    <span
+                      style="font-size: 12px; color: var(--color-text-tertiary)"
+                      >12</span
+                    >
+                  </div>
+
+                  <div
+                    style="
+                      flex: 1;
+                      padding: 14px 16px;
+                      overflow-y: auto;
+                      display: flex;
+                      flex-direction: column;
+                      gap: 14px;
+                    "
+                  >
+                    <div style="display: flex; gap: 10px; opacity: 0.5">
+                      <div
+                        style="
+                          width: 32px;
+                          height: 32px;
+                          border-radius: 6px;
+                          background: var(--color-background-secondary);
+                          display: flex;
+                          align-items: center;
+                          justify-content: center;
+                          font-size: 12px;
+                          font-weight: 500;
+                          color: var(--color-text-secondary);
+                          flex-shrink: 0;
+                        "
+                      >
+                        JD
+                      </div>
+                      <div>
+                        <p style="margin: 0; font-size: 13px">
+                          <span style="font-weight: 500">Jamie Diaz</span>
+                          <span
+                            style="
+                              color: var(--color-text-tertiary);
+                              font-size: 11px;
+                              margin-left: 4px;
+                            "
+                            >9:14 AM</span
+                          >
+                        </p>
+                        <p
+                          style="
+                            margin: 2px 0 0;
+                            font-size: 13px;
+                            color: var(--color-text-secondary);
+                          "
+                        >
+                          anyone seen the latest numbers yet?
+                        </p>
+                      </div>
+                    </div>
+
+                    <div id="typingRow" style="display: none; gap: 10px">
+                      <div
+                        style="
+                          width: 32px;
+                          height: 32px;
+                          border-radius: 6px;
+                          background: var(--color-background-info);
+                          display: flex;
+                          align-items: center;
+                          justify-content: center;
+                          font-size: 13px;
+                          font-weight: 500;
+                          color: var(--color-text-info);
+                          flex-shrink: 0;
+                        "
+                      >
+                        L
+                      </div>
+                      <div>
+                        <p style="margin: 0 0 4px; font-size: 13px">
+                          <span style="font-weight: 500">Luffy</span
+                          ><span
+                            style="
+                              background: var(--color-background-info);
+                              color: var(--color-text-info);
+                              font-size: 10px;
+                              font-weight: 500;
+                              padding: 1px 5px;
+                              border-radius: 4px;
+                              margin-left: 6px;
+                              vertical-align: 1px;
+                            "
+                            >APP</span
+                          >
+                        </p>
+                        <div style="display: flex; gap: 3px; padding: 8px 0">
+                          <span
+                            class="dot"
+                            style="
+                              width: 6px;
+                              height: 6px;
+                              border-radius: 50%;
+                              background: var(--color-text-tertiary);
+                              animation: bounce 1.2s infinite ease-in-out;
+                            "
+                          ></span>
+                          <span
+                            class="dot"
+                            style="
+                              width: 6px;
+                              height: 6px;
+                              border-radius: 50%;
+                              background: var(--color-text-tertiary);
+                              animation: bounce 1.2s infinite ease-in-out 0.15s;
+                            "
+                          ></span>
+                          <span
+                            class="dot"
+                            style="
+                              width: 6px;
+                              height: 6px;
+                              border-radius: 50%;
+                              background: var(--color-text-tertiary);
+                              animation: bounce 1.2s infinite ease-in-out 0.3s;
+                            "
+                          ></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div
+                      id="luffyMessage"
+                      style="
+                        display: none;
+                        gap: 10px;
+                        opacity: 0;
+                        transform: translateY(4px);
+                        transition:
+                          opacity 0.3s ease,
+                          transform 0.3s ease;
+                      "
+                    >
+                      <div
+                        style="
+                          width: 32px;
+                          height: 32px;
+                          border-radius: 6px;
+                          background: var(--color-background-info);
+                          display: flex;
+                          align-items: center;
+                          justify-content: center;
+                          font-size: 13px;
+                          font-weight: 500;
+                          color: var(--color-text-info);
+                          flex-shrink: 0;
+                        "
+                      >
+                        L
+                      </div>
+                      <div style="flex: 1; min-width: 0">
+                        <p style="margin: 0; font-size: 13px">
+                          <span style="font-weight: 500">Luffy</span
+                          ><span
+                            style="
+                              background: var(--color-background-info);
+                              color: var(--color-text-info);
+                              font-size: 10px;
+                              font-weight: 500;
+                              padding: 1px 5px;
+                              border-radius: 4px;
+                              margin-left: 6px;
+                              vertical-align: 1px;
+                            "
+                            >APP</span
+                          >
+                          <span
+                            style="
+                              color: var(--color-text-tertiary);
+                              font-size: 11px;
+                              margin-left: 4px;
+                            "
+                            id="luffyTime"
+                          ></span>
+                        </p>
+                        <div
+                          id="msgCard"
+                          style="
+                            margin-top: 4px;
+                            background: var(--color-background-secondary);
+                            border-left: 3px solid var(--color-border-info);
+                            border-radius: 0 var(--border-radius-md)
+                              var(--border-radius-md) 0;
+                            padding: 10px 12px;
+                          "
+                        >
+                          <p
+                            id="msgTitle"
+                            style="
+                              margin: 0 0 4px;
+                              font-size: 13px;
+                              font-weight: 500;
+                            "
+                          ></p>
+                          <p
+                            id="msgBody"
+                            style="
+                              margin: 0;
+                              font-size: 13px;
+                              color: var(--color-text-secondary);
+                              line-height: 1.55;
+                            "
+                          ></p>
+                        </div>
+                        <div
+                          id="reactions"
+                          style="display: none; gap: 5px; margin-top: 6px"
+                        >
+                          <span
+                            style="
+                              font-size: 11.5px;
+                              border: 0.5px solid var(--color-border-secondary);
+                              border-radius: 999px;
+                              padding: 2px 7px;
+                              color: var(--color-text-secondary);
+                              display: inline-flex;
+                              align-items: center;
+                              gap: 4px;
+                            "
+                            ><i
+                              class="ti ti-thumb-up"
+                              style="font-size: 12px"
+                              aria-hidden="true"
+                            ></i
+                            >2</span
+                          >
+                          <span
+                            style="
+                              font-size: 11.5px;
+                              border: 0.5px solid var(--color-border-secondary);
+                              border-radius: 999px;
+                              padding: 2px 7px;
+                              color: var(--color-text-secondary);
+                            "
+                            >👀 1</span
+                          >
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style="padding: 10px 16px; flex-shrink: 0">
+                    <div
+                      style="
+                        border: 0.5px solid var(--color-border-secondary);
+                        border-radius: var(--border-radius-md);
+                        padding: 8px 10px;
+                        font-size: 13px;
+                        color: var(--color-text-tertiary);
+                      "
+                    >
+                      Message #<span id="composerChannel"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="faq-section" id="faq">
+        <h2>Questions, answered.</h2>
+
+        <details class="faq-item" open>
+          <summary>
+            What can Luffy actually do?<i
+              class="ti ti-plus"
+              aria-hidden="true"
+            ></i>
+          </summary>
+          <p>
+            Luffy connects to the tools you already use — Linear, Notion, Jira,
+            Stripe, your CRM — then drafts the update, summarizes the tickets,
+            or sends the follow-up, and posts the finished result straight into
+            the channel you choose.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            Does Luffy work in Microsoft Teams too?<i
+              class="ti ti-plus"
+              aria-hidden="true"
+            ></i>
+          </summary>
+          <p>
+            Yes. Luffy runs the same way in Slack and Teams, so your team
+            doesn't have to pick one or keep two assistants in sync.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            Is the $1,000 in free credits real money?<i
+              class="ti ti-plus"
+              aria-hidden="true"
+            ></i>
+          </summary>
+          <p>
+            It covers your first runs at no cost. After that, usage is billed
+            monthly based on what Luffy actually completes — no seat fees.
+          </p>
+        </details>
+      </section>
+    </main>
+
+    <footer id="footer">
+      <p class="footer-logo"><span aria-hidden="true">🤠</span> luffy.</p>
+      <p>© 2026 Luffy. Built for the teams who'd rather it just got done.</p>
+    </footer>
+
+    <style>
+      @keyframes bounce {
+        0%,
+        60%,
+        100% {
+          transform: translateY(0);
+          opacity: 0.4;
+        }
+        30% {
+          transform: translateY(-3px);
+          opacity: 1;
+        }
+      }
+    </style>
+
+    <script>
+      const scripted = {
+        weekly: {
+          label: "Write a weekly update",
+          channel: "leadership",
+          title: "Weekly update — Product",
+          body: "Shipped the new onboarding flow (signup time down 31%). 14 customer calls this week, 3 flagged pricing as a blocker — notes in the doc. Next week: finishing the billing migration, on track for Friday.",
+          steps: [
+            "Luffy is thinking...",
+            "Pulling data from Linear and Notion...",
+            "Drafting update...",
+          ],
+        },
+        jira: {
+          label: "Summarize open Jira bugs",
+          channel: "eng-standup",
+          title: "Open bugs — daily summary",
+          body: "7 open bugs, 2 marked urgent. PROJ-184 (checkout crash on Safari) has been open 4 days with no assignee — flagging for triage. Full list and links in thread.",
+          steps: [
+            "Luffy is thinking...",
+            "Connecting to Jira...",
+            "Summarizing tickets...",
+          ],
+        },
+        invoice: {
+          label: "Follow up on overdue invoices",
+          channel: "finance-ops",
+          title: "Overdue invoice follow-ups sent",
+          body: "3 invoices over 30 days past due. Sent reminder emails to all 3 accounts and logged the follow-up in the CRM. Acme Corp ($4,200) has now missed two reminders — may need a direct call.",
+          steps: [
+            "Luffy is thinking...",
+            "Connecting to Stripe and the CRM...",
+            "Drafting follow-ups...",
+          ],
+        },
+      };
+
+      const allChannels = [
+        "leadership",
+        "eng-standup",
+        "finance-ops",
+        "general",
+        "random",
+      ];
+
+      function renderChannelList(active) {
+        const list = document.getElementById("channelList");
+        list.innerHTML = "";
+        allChannels.forEach((ch) => {
+          const row = document.createElement("p");
+          const isActive = ch === active;
+          row.style.cssText =
+            "margin: 0 6px 1px; padding: 5px 6px; border-radius: 6px; font-size: 13.5px; display: flex; align-items: center; gap: 5px; transition: background 0.3s ease; color: " +
+            (isActive ? "#fff" : "rgba(255,255,255,0.7)") +
+            "; background: " +
+            (isActive ? "rgba(255,255,255,0.14)" : "transparent") +
+            "; font-weight: " +
+            (isActive ? "500" : "400") +
+            ";";
+          row.innerHTML =
+            '<i class="ti ti-hash" style="font-size: 13px;" aria-hidden="true"></i>' +
+            ch;
+          list.appendChild(row);
+        });
+      }
+      renderChannelList(null);
+
+      let selectedId = null;
+      const chips = document.querySelectorAll(".chip");
+      const customInput = document.getElementById("customInput");
+      const runBtn = document.getElementById("runBtn");
+      const stage = document.getElementById("stage");
+      const slackWindow = document.getElementById("slackWindow");
+      const typingRow = document.getElementById("typingRow");
+      const luffyMessage = document.getElementById("luffyMessage");
+      const reactions = document.getElementById("reactions");
+      const msgCard = document.getElementById("msgCard");
+
+      chips.forEach((chip) => {
+        chip.style.cssText =
+          "padding: 6px 14px; font-size: 13px; border-radius: 999px; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); cursor: pointer; color: var(--color-text-primary); transition: border-color 0.2s ease;";
+        chip.addEventListener("click", () => {
+          selectedId = chip.dataset.id;
+          customInput.value = scripted[selectedId].label;
+          chips.forEach(
+            (c) => (c.style.borderColor = "var(--color-border-secondary)"),
+          );
+          chip.style.borderColor = "var(--color-border-info)";
+          runBtn.disabled = false;
+        });
+      });
+
+      customInput.addEventListener("input", () => {
+        runBtn.disabled = customInput.value.trim().length === 0;
+        if (!Object.values(scripted).some((s) => s.label === customInput.value))
+          selectedId = null;
+      });
+
+      function pickScript() {
+        if (selectedId) return scripted[selectedId];
+        const text = customInput.value.toLowerCase();
+        if (text.includes("jira") || text.includes("bug")) return scripted.jira;
+        if (
+          text.includes("invoice") ||
+          text.includes("overdue") ||
+          text.includes("billing")
+        )
+          return scripted.invoice;
+        return scripted.weekly;
+      }
+
+      runBtn.addEventListener("click", async () => {
+        runBtn.disabled = true;
+        luffyMessage.style.opacity = "0";
+        luffyMessage.style.transform = "translateY(4px)";
+        luffyMessage.style.display = "none";
+        typingRow.style.display = "none";
+        reactions.style.display = "none";
+        msgCard.style.background = "var(--color-background-secondary)";
+        slackWindow.style.display = "none";
+        slackWindow.style.opacity = "0";
+        const script = pickScript();
+        stage.innerHTML = "";
+
+        for (let i = 0; i < script.steps.length; i++) {
+          const row = document.createElement("div");
+          row.style.cssText =
+            "display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--color-text-secondary); padding: 5px 0; opacity: 0; transition: opacity 0.25s;";
+          row.innerHTML =
+            '<i class="ti ti-loader-2" style="font-size: 16px;" aria-hidden="true"></i><span>' +
+            script.steps[i] +
+            "</span>";
+          stage.appendChild(row);
+          requestAnimationFrame(() => (row.style.opacity = "1"));
+          await new Promise((r) => setTimeout(r, 650));
+          row.querySelector("i").className = "ti ti-check";
+          row.querySelector("i").style.color = "var(--color-text-success)";
+        }
+
+        renderChannelList(script.channel);
+        document.getElementById("channelName").textContent = script.channel;
+        document.getElementById("composerChannel").textContent = script.channel;
+
+        slackWindow.style.display = "block";
+        requestAnimationFrame(() => {
+          slackWindow.style.opacity = "1";
+          slackWindow.style.transform = "translateY(0)";
+        });
+        await new Promise((r) => setTimeout(r, 350));
+
+        typingRow.style.display = "flex";
+        await new Promise((r) => setTimeout(r, 900));
+        typingRow.style.display = "none";
+
+        document.getElementById("msgTitle").textContent = script.title;
+        document.getElementById("msgBody").textContent = script.body;
+        document.getElementById("luffyTime").textContent =
+          new Date().toLocaleTimeString([], {
+            hour: "numeric",
+            minute: "2-digit",
+          });
+
+        luffyMessage.style.display = "flex";
+        requestAnimationFrame(() => {
+          luffyMessage.style.opacity = "1";
+          luffyMessage.style.transform = "translateY(0)";
+        });
+
+        msgCard.style.transition = "background 0.6s ease";
+        msgCard.style.background = "var(--color-background-info)";
+        setTimeout(() => {
+          msgCard.style.background = "var(--color-background-secondary)";
+        }, 500);
+
+        await new Promise((r) => setTimeout(r, 500));
+        reactions.style.display = "flex";
+
+        runBtn.disabled = false;
+      });
+    </script>
+  </body>
+</html>
